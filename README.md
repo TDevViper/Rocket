@@ -24,19 +24,6 @@ A physics-based 2D rocket simulator where a **Multi-Layer Perceptron** policy ma
 
 ---
 
-## 📸 Screenshots
-
-### Live Simulation & HUD
-![Simulator](screenshots/simulator.png)
-
-### Live Settings Panel (wind, gusts, thrust, gravity, failures)
-![Settings](screenshots/settings.png)
-
-### Autonomous Landing
-![Landing](screenshots/landing.png)
-
----
-
 ## 🛰 Mission Profile
 
 ```text
