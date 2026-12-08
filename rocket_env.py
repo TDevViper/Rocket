@@ -78,7 +78,7 @@ class RocketEnv(gym.Env):
 
     def __init__(self, stage=3, render_mode=None, p_landing_start=0.0,
                  params=None, x_range=80.0, air_start_prob=0.0,
-                 launch_assist_alt=0.0, wind_enabled=True):
+                 launch_assist_alt=0.0, wind_enabled=True, free_flight=False):
         super().__init__()
         assert stage in (1, 2, 3)
         self.stage = stage
@@ -88,6 +88,7 @@ class RocketEnv(gym.Env):
         self.air_start_prob = air_start_prob   # exploration starts: already climbing (training only)
         self.launch_assist_alt = launch_assist_alt   # launch sequencer: forced full thrust below this height (0 = off)
         self.wind_enabled = wind_enabled
+        self.free_flight = free_flight
         self.p = params or Params()
         self._default_g = self.p.g
         self._default_gust_amp = self.p.gust_amp
@@ -266,17 +267,17 @@ class RocketEnv(gym.Env):
             else:
                 self.message = "CRASHED"
             info["landing_speed"] = speed
-        elif abs(x) > 400 or y > self.ceiling or abs(th) > math.pi / 2:
+        elif (not self.free_flight) and (abs(x) > 400 or y > self.ceiling or abs(th) > math.pi / 2):
             terminated = True
             reward -= 60
             self.message = "OUT OF BOUNDS"
 
-        if (not terminated) and (not self.airborne) and self.stage != 1 and self.steps >= 50:
+        if (not self.free_flight) and (not terminated) and (not self.airborne) and self.stage != 1 and self.steps >= 50:
             terminated = True
             reward -= 100
             self.message = "NO LIFTOFF"
         self._phi = self._potential(self.s, self.phase)
-        truncated = (not terminated) and self.steps >= self.max_steps
+        truncated = (not self.free_flight) and (not terminated) and self.steps >= self.max_steps
         if truncated:
             reward -= 60          # stalling must never beat attempting the landing
             self.message = "TIMEOUT"

@@ -4,7 +4,7 @@ import pygame
 
 from rocket_env import RocketEnv
 
-env = RocketEnv(stage=3, render_mode="human")
+env = RocketEnv(stage=3, render_mode="human", free_flight=True)
 env.reset()
 env.render()
 throttle = 0.0
